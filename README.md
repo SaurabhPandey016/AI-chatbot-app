@@ -16,3 +16,7 @@ Google API access. Profile model IDs can be overridden in `server/.env`.
 Configure `DATABASE_URL` with the Supabase pooled connection and `DIRECT_URL`
 with the direct migration connection in `server/.env`. Apply schema changes
 from `server/` with `npm run prisma:migrate`.
+
+The server health endpoint is available at `GET /api/health`. It returns HTTP
+200 with `database: "down"` when the database is unreachable, allowing the
+client to distinguish database availability from server availability.

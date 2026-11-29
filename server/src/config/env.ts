@@ -3,16 +3,34 @@ import { z } from "zod";
 
 dotenv.config();
 
+const requiredEnvironmentVariables = [
+  "CLIENT_URL",
+  "DATABASE_URL",
+  "DIRECT_URL",
+  "JWT_SECRET",
+  "GEMINI_API_KEY",
+] as const;
+
+const missingVariables = requiredEnvironmentVariables.filter(
+  (key) => !process.env[key]?.trim(),
+);
+
+if (missingVariables.length > 0) {
+  throw new Error(
+    `Missing required environment variables: ${missingVariables.join(", ")}`,
+  );
+}
+
 const environmentSchema = z.object({
-  PORT: z.coerce.number().int().positive().default(4000),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  CLIENT_URL: z.string().url().default("http://localhost:3000"),
-  DATABASE_URL: z.string().url().optional(),
-  DIRECT_URL: z.string().url().optional(),
-  JWT_SECRET: z.string().min(32).optional(),
+  CLIENT_URL: z.string().url(),
+  DATABASE_URL: z.string().url(),
+  DIRECT_URL: z.string().url(),
+  JWT_SECRET: z.string().min(32),
   JWT_EXPIRES_IN: z.string().min(1).default("7d"),
   COOKIE_NAME: z.string().min(1).default("crimsonchat_session"),
-  GEMINI_API_KEY: z.string().min(1).optional(),
+  GEMINI_API_KEY: z.string().min(1),
   GEMINI_MODEL: z.string().min(1).default("gemini-4-hydrogen"),
   GEMINI_MODEL_FAST: z.string().min(1).default("gemini-3.5-flash-lite"),
   GEMINI_MODEL_ADVANCED: z.string().min(1).default("gemini-4-neon"),
@@ -30,24 +48,4 @@ if (!result.success) {
   throw new Error(`Invalid server environment configuration: ${issues}`);
 }
 
-const productionRequiredVariables = [
-  "CLIENT_URL",
-  "DATABASE_URL",
-  "DIRECT_URL",
-  "JWT_SECRET",
-  "GEMINI_API_KEY",
-] as const;
-
-if (result.data.NODE_ENV === "production") {
-  const missingVariables = productionRequiredVariables.filter(
-    (key) => !process.env[key],
-  );
-
-  if (missingVariables.length > 0) {
-    throw new Error(
-      `Missing required production environment variables: ${missingVariables.join(", ")}`,
-    );
-  }
-}
-
-export const env = result.data;
+export const env = Object.freeze(result.data);
