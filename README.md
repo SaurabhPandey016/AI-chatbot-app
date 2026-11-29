@@ -12,3 +12,7 @@ The Gemini provider supports four model profiles: `fast` uses Gemini 3.5
 Flash-Lite, `balanced` uses Gemini 4 Hydrogen, `advanced` uses Gemini 4 Neon,
 and `reasoning` uses Gemini 4 Carbon. The paid-only profiles require matching
 Google API access. Profile model IDs can be overridden in `server/.env`.
+
+Configure `DATABASE_URL` with the Supabase pooled connection and `DIRECT_URL`
+with the direct migration connection in `server/.env`. Apply schema changes
+from `server/` with `npm run prisma:migrate`.

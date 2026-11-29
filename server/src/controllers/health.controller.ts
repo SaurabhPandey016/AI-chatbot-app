@@ -10,7 +10,7 @@ export const getHealth = asyncHandler(
   async (_request: Request, response: Response): Promise<void> => {
     const payload: ApiSuccess<HealthStatus> = {
       success: true,
-      data: getHealthStatus(),
+      data: await getHealthStatus(),
     };
 
     response.status(200).json(payload);

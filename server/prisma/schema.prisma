@@ -1,3 +1,7 @@
+// DATABASE_URL is Supabase's pooled connection (port 6543; use ?pgbouncer=true&connection_limit=1).
+// DIRECT_URL is the direct connection (port 5432), used only for Prisma migrations.
+// Prisma 7 reads these URLs from prisma.config.ts; the runtime adapter uses DATABASE_URL.
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -5,4 +9,78 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum ThemeMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum FeedbackRating {
+  UP
+  DOWN
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  /// Normalize email to lowercase with Zod before persisting.
+  email         String         @unique @db.VarChar(320)
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  settings      UserSettings?
+  conversations Conversation[]
+  feedbacks     Feedback[]
+}
+
+model UserSettings {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  chatbotName String    @default("Crimson")
+  theme       ThemeMode @default(SYSTEM)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String    @default("New chat")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  role           MessageRole
+  content        String       @db.Text
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  feedback       Feedback?
+
+  @@index([conversationId, createdAt])
+}
+
+model Feedback {
+  id        String         @id @default(cuid())
+  messageId String         @unique
+  userId    String
+  rating    FeedbackRating
+  comment   String?        @db.VarChar(500)
+  createdAt DateTime       @default(now())
+  message   Message        @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
