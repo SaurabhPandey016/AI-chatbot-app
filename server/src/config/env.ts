@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import type { SignOptions } from "jsonwebtoken";
 import { z } from "zod";
 
 dotenv.config();
@@ -28,7 +29,14 @@ const environmentSchema = z.object({
   DATABASE_URL: z.string().url(),
   DIRECT_URL: z.string().url(),
   JWT_SECRET: z.string().min(32),
-  JWT_EXPIRES_IN: z.string().min(1).default("7d"),
+  JWT_EXPIRES_IN: z
+    .string()
+    .regex(/^\d+(?:s|m|h|d|w|y)$/, "Use a numeric JWT duration such as 7d.")
+    .transform(
+      (value): SignOptions["expiresIn"] =>
+        value as SignOptions["expiresIn"],
+    )
+    .default("7d"),
   COOKIE_NAME: z.string().min(1).default("crimsonchat_session"),
   GEMINI_API_KEY: z.string().min(1),
   GEMINI_MODEL: z.string().min(1).default("gemini-4-hydrogen"),
