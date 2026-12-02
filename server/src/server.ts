@@ -4,14 +4,25 @@ import { app } from "./app.js";
 import { getCorsOptions } from "./config/cors.js";
 import { env } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
+import type {
+  ChatClientEvents,
+  ChatInterServerEvents,
+  ChatServerEvents,
+  ChatSocketData,
+} from "./types/chat-socket.js";
+import { registerChatSocket } from "./sockets/chat.socket.js";
 import { registerSocketHandlers } from "./sockets/register-socket-handlers.js";
 import { logger } from "./utils/logger.js";
 
 const httpServer = createServer(app);
-const socketServer = new SocketServer(httpServer, {
-  cors: getCorsOptions(),
-});
+const socketServer = new SocketServer<
+  ChatClientEvents,
+  ChatServerEvents,
+  ChatInterServerEvents,
+  ChatSocketData
+>(httpServer, { cors: getCorsOptions() });
 
+registerChatSocket(socketServer);
 registerSocketHandlers(socketServer);
 
 httpServer.listen(env.PORT, () => {

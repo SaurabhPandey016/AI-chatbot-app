@@ -85,6 +85,12 @@
   --chart-3: #b91c1c;
   --chart-4: #f87171;
   --chart-5: #7f1d1d;
+  --code-text: #24292f;
+  --code-comment: #6e7781;
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-title: #8250df;
+  --code-number: #0550ae;
   --radius: 1rem;
   --sidebar: var(--surface);
   --sidebar-foreground: var(--text);
@@ -127,6 +133,12 @@
   --chart-3: #b91c1c;
   --chart-4: #f87171;
   --chart-5: #7f1d1d;
+  --code-text: #e6edf3;
+  --code-comment: #8b949e;
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-title: #d2a8ff;
+  --code-number: #79c0ff;
   --sidebar: var(--surface);
   --sidebar-foreground: var(--text);
   --sidebar-primary: var(--primary);
@@ -149,4 +161,166 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer utilities {
+  .bg-primary-gradient {
+    background-image: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  }
+
+  .bg-primary-gradient:hover {
+    background-image: linear-gradient(135deg, var(--primary-hover), var(--accent));
+  }
+}
+
+.markdown-content {
+  overflow-wrap: anywhere;
+}
+
+.markdown-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown-content > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content :where(h1, h2, h3, h4) {
+  margin-block: 1rem 0.5rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.markdown-content h1 {
+  font-size: 1.35rem;
+}
+
+.markdown-content h2 {
+  font-size: 1.2rem;
+}
+
+.markdown-content h3,
+.markdown-content h4 {
+  font-size: 1.05rem;
+}
+
+.markdown-content :where(p, ul, ol, blockquote, table, pre) {
+  margin-block: 0.75rem;
+}
+
+.markdown-content :where(ul, ol) {
+  padding-left: 1.5rem;
+}
+
+.markdown-content ul {
+  list-style: disc;
+}
+
+.markdown-content ol {
+  list-style: decimal;
+}
+
+.markdown-content blockquote {
+  border-left: 2px solid var(--primary);
+  padding-left: 0.75rem;
+  color: var(--muted);
+}
+
+.markdown-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.markdown-content pre {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface-2);
+  padding: 0.875rem;
+}
+
+.markdown-content pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-content :not(pre) > code {
+  border-radius: 0.35rem;
+  background: var(--surface-2);
+  padding: 0.1rem 0.35rem;
+}
+
+.markdown-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown-content :where(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.65rem;
+}
+
+.markdown-code-block {
+  overflow: hidden;
+  margin-block: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface-2);
+}
+
+.markdown-code-header {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.25rem 0.5rem 0.25rem 0.875rem;
+  color: var(--muted);
+}
+
+.markdown-content pre.markdown-code-content {
+  margin: 0;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.875rem;
+}
+
+.markdown-content .hljs {
+  color: var(--code-text);
+}
+
+.markdown-content .hljs-comment,
+.markdown-content .hljs-quote {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.markdown-content .hljs-keyword,
+.markdown-content .hljs-selector-tag,
+.markdown-content .hljs-literal,
+.markdown-content .hljs-name {
+  color: var(--code-keyword);
+}
+
+.markdown-content .hljs-string,
+.markdown-content .hljs-attr,
+.markdown-content .hljs-template-variable {
+  color: var(--code-string);
+}
+
+.markdown-content .hljs-title,
+.markdown-content .hljs-section {
+  color: var(--code-title);
+}
+
+.markdown-content .hljs-number,
+.markdown-content .hljs-symbol,
+.markdown-content .hljs-bullet {
+  color: var(--code-number);
 }

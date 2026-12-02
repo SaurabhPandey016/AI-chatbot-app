@@ -43,19 +43,26 @@ export interface ConversationPage {
   nextCursor: string | null;
 }
 
+export interface OwnedConversation {
+  id: string;
+  title: string;
+}
+
 // Return 404 for both missing and foreign conversations to avoid disclosing ownership.
 export const assertConversationOwner = async (
   userId: string,
   conversationId: string,
-): Promise<void> => {
+): Promise<OwnedConversation> => {
   const conversation = await prisma.conversation.findFirst({
     where: { id: conversationId, userId },
-    select: { id: true },
+    select: { id: true, title: true },
   });
 
   if (!conversation) {
     throw new AppError(404, "CONVERSATION_NOT_FOUND", "Conversation not found.");
   }
+
+  return conversation;
 };
 
 export const listConversations = async (

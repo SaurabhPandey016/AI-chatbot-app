@@ -12,6 +12,10 @@ const messageSelect = {
 } satisfies Prisma.MessageSelect;
 
 export interface MessagePage {
+  conversation: {
+    id: string;
+    title: string;
+  };
   messages: {
     id: string;
     role: "USER" | "ASSISTANT";
@@ -22,12 +26,49 @@ export interface MessagePage {
   nextCursor: string | null;
 }
 
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  role: "USER" | "ASSISTANT";
+  content: string;
+  createdAt: Date;
+}
+
+export const createChatMessage = async (
+  userId: string,
+  conversationId: string,
+  role: ChatMessage["role"],
+  content: string,
+): Promise<ChatMessage> => {
+  await assertConversationOwner(userId, conversationId);
+
+  return prisma.$transaction(async (transaction) => {
+    const message = await transaction.message.create({
+      data: { conversationId, role, content },
+      select: {
+        id: true,
+        conversationId: true,
+        role: true,
+        content: true,
+        createdAt: true,
+      },
+    });
+
+    await transaction.conversation.updateMany({
+      where: { id: conversationId, userId },
+      data: { updatedAt: new Date() },
+    });
+
+    return message;
+  });
+};
+
 export const listConversationMessages = async (
   userId: string,
   conversationId: string,
   query: ListMessagesQuery,
 ): Promise<MessagePage> => {
-  await assertConversationOwner(userId, conversationId);
+  const conversation = await assertConversationOwner(userId, conversationId);
 
   if (query.cursor) {
     const cursorMessage = await prisma.message.findFirst({
@@ -69,6 +110,7 @@ export const listConversationMessages = async (
 
   // Fetch newest-first for the cursor, then reverse so clients can append chronologically.
   return {
+    conversation,
     messages: page
       .reverse()
       .map(({ feedback, ...message }) => ({
