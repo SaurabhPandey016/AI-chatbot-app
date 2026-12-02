@@ -50,7 +50,7 @@ export function Footer() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                  className="text-sm text-muted-foreground transition-colors hover:text-primary-text focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </Link>
@@ -87,7 +87,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Saurabh Pandey on GitHub (opens in a new tab)"
-              className="rounded-md text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-md text-muted-foreground transition-colors hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <CodeXml aria-hidden="true" className="size-5" />
             </a>
@@ -96,7 +96,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Saurabh Pandey on LinkedIn (opens in a new tab)"
-              className="rounded-md text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-md text-muted-foreground transition-colors hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <BriefcaseBusiness aria-hidden="true" className="size-5" />
             </a>

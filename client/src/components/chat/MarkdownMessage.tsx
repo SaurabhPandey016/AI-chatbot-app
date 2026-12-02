@@ -84,9 +84,19 @@ const markdownComponents: Components = {
   pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
 };
 
-export function MarkdownMessage({ content }: { content: string }) {
+export function MarkdownMessage({
+  content,
+  isStreaming = false,
+}: {
+  content: string;
+  isStreaming?: boolean;
+}) {
   return (
-    <div className="markdown-content break-words">
+    <div
+      className="markdown-content break-words"
+      aria-live={isStreaming ? "polite" : undefined}
+      aria-atomic={isStreaming ? false : undefined}
+    >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}

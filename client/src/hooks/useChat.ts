@@ -626,6 +626,7 @@ export function useChat(): ChatState {
     socket.emit(SOCKET_EVENTS.CHAT_STOP, { conversationId });
   }, [isConnected, isStreaming, socket]);
 
+  // Reuse the saved user turn so transient failures do not duplicate chat history.
   const retryMessage = useCallback(
     (messageId: string): void => {
       const failedMessage = messagesRef.current.find(
@@ -636,6 +637,12 @@ export function useChat(): ChatState {
         return;
       }
 
+      const conversationId = activeConversationIdRef.current;
+      if (!socket || !conversationId) {
+        return;
+      }
+
+      pendingUserMessageIdRef.current = failedMessage.id;
       setMessages((current) =>
         current.map((message) =>
           message.id === messageId
@@ -643,9 +650,13 @@ export function useChat(): ChatState {
             : message,
         ),
       );
-      sendMessage(failedMessage.content);
+      setLoadError(null);
+      socket.emit(SOCKET_EVENTS.CHAT_SEND, {
+        conversationId,
+        retryMessageId: failedMessage.id,
+      });
     },
-    [isConnected, isStreaming, sendMessage],
+    [isConnected, isStreaming, socket],
   );
 
   // Update ratings immediately, then restore the prior value if persistence fails.

@@ -11,8 +11,12 @@ import { SocketProvider } from "@/context/SocketContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CrimsonChat",
-  description: "A thoughtful space for AI conversations.",
+  title: {
+    default: "CrimsonChat | AI Chat",
+    template: "%s | CrimsonChat",
+  },
+  description:
+    "A thoughtful space for helpful AI conversations, with streaming replies and saved chat history.",
 };
 
 export default function RootLayout({

@@ -1,28 +1,10 @@
 "use client";
 
-import { memo, useState, type FormEvent } from "react";
-import {
-  Bot,
-  Check,
-  Copy,
-  LoaderCircle,
-  RotateCcw,
-  ThumbsDown,
-  ThumbsUp,
-} from "lucide-react";
+import { memo } from "react";
+import { Bot, LoaderCircle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { MarkdownMessage } from "@/components/chat/MarkdownMessage";
-import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
-import { FEEDBACK_COMMENT_MAX_LENGTH } from "@/lib/constants";
+import { MessageActions } from "@/components/chat/MessageActions";
 import type { ChatMessageItem } from "@/hooks/useChat";
 import type { FeedbackRating } from "@/types/api";
 
@@ -59,41 +41,6 @@ function MessageBubbleComponent({
   retryDisabled,
 }: MessageBubbleProps) {
   const isUser = message.role === "USER";
-  const [isFeedbackDialogOpen, setIsFeedbackDialogOpen] = useState(false);
-  const [feedbackComment, setFeedbackComment] = useState("");
-  const [isSavingFeedback, setIsSavingFeedback] = useState(false);
-  const { copied, copy } = useCopyToClipboard();
-
-  const saveFeedback = async (
-    rating: FeedbackRating | null,
-    comment?: string,
-  ): Promise<boolean> => {
-    setIsSavingFeedback(true);
-    try {
-      return await onFeedback(message.id, rating, comment);
-    } finally {
-      setIsSavingFeedback(false);
-    }
-  };
-
-  const handleFeedbackSubmit = async (
-    event: FormEvent<HTMLFormElement>,
-  ): Promise<void> => {
-    event.preventDefault();
-    const saved = await saveFeedback(
-      "DOWN",
-      feedbackComment.trim() || undefined,
-    );
-
-    if (saved) {
-      setIsFeedbackDialogOpen(false);
-      setFeedbackComment("");
-    }
-  };
-
-  const handleUpvote = (): void => {
-    void saveFeedback(message.feedbackRating === "UP" ? null : "UP");
-  };
 
   const canShowActions =
     !isUser &&
@@ -112,7 +59,7 @@ function MessageBubbleComponent({
           role="img"
           aria-label={`${chatbotName} avatar`}
           title={chatbotName}
-          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"
+          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-text"
         >
           <Bot aria-hidden="true" className="size-4" />
         </span>
@@ -134,7 +81,10 @@ function MessageBubbleComponent({
           ) : isUser ? (
             <p className="whitespace-pre-wrap break-words">{message.content}</p>
           ) : (
-            <MarkdownMessage content={message.content} />
+            <MarkdownMessage
+              content={message.content}
+              isStreaming={message.streaming}
+            />
           )}
           {message.pending && (
             <span className="mt-1 flex items-center gap-1 text-xs text-white/75">
@@ -163,113 +113,9 @@ function MessageBubbleComponent({
           </div>
         )}
         {canShowActions && (
-          <div className="mt-1 flex items-center gap-1">
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-8"
-              aria-label={copied ? "Message copied" : "Copy assistant message"}
-              title={copied ? "Copied" : "Copy message"}
-              onClick={() => void copy(message.content)}
-            >
-              {copied ? (
-                <Check aria-hidden="true" className="size-4 text-primary" />
-              ) : (
-                <Copy aria-hidden="true" className="size-4" />
-              )}
-            </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className={`size-8 ${
-                message.feedbackRating === "UP" ? "text-primary" : ""
-              }`}
-              aria-label={
-                message.feedbackRating === "UP"
-                  ? "Remove positive feedback"
-                  : "Mark response as helpful"
-              }
-              aria-pressed={message.feedbackRating === "UP"}
-              disabled={isSavingFeedback}
-              onClick={handleUpvote}
-            >
-              <ThumbsUp
-                aria-hidden="true"
-                className={`size-4 ${
-                  message.feedbackRating === "UP" ? "fill-primary/15" : ""
-                }`}
-              />
-            </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className={`size-8 ${
-                message.feedbackRating === "DOWN" ? "text-primary" : ""
-              }`}
-              aria-label="Give feedback on this response"
-              aria-pressed={message.feedbackRating === "DOWN"}
-              disabled={isSavingFeedback}
-              onClick={() => setIsFeedbackDialogOpen(true)}
-            >
-              <ThumbsDown
-                aria-hidden="true"
-                className={`size-4 ${
-                  message.feedbackRating === "DOWN" ? "fill-primary/15" : ""
-                }`}
-              />
-            </Button>
-          </div>
+          <MessageActions message={message} onFeedback={onFeedback} />
         )}
       </div>
-      <Dialog
-        open={isFeedbackDialogOpen}
-        onOpenChange={setIsFeedbackDialogOpen}
-      >
-        <DialogContent>
-          <form onSubmit={(event) => void handleFeedbackSubmit(event)}>
-            <DialogHeader>
-              <DialogTitle>What could be better?</DialogTitle>
-              <DialogDescription>
-                Your feedback helps improve future responses. A comment is
-                optional.
-              </DialogDescription>
-            </DialogHeader>
-            <Textarea
-              value={feedbackComment}
-              maxLength={FEEDBACK_COMMENT_MAX_LENGTH}
-              aria-label="Optional feedback comment"
-              placeholder="Share a little more (optional)"
-              className="mt-4"
-              onChange={(event) => setFeedbackComment(event.target.value)}
-            />
-            <p className="mt-1 text-right text-xs text-muted-foreground">
-              {feedbackComment.length}/{FEEDBACK_COMMENT_MAX_LENGTH}
-            </p>
-            <DialogFooter className="mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSavingFeedback}
-                onClick={() => setIsFeedbackDialogOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSavingFeedback}>
-                {isSavingFeedback && (
-                  <LoaderCircle
-                    aria-hidden="true"
-                    className="size-4 animate-spin"
-                  />
-                )}
-                Submit feedback
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </article>
   );
 }

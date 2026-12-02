@@ -20,6 +20,7 @@ import {
 } from "../services/conversation.service.js";
 import {
   createChatMessage,
+  getUserMessageForRetry,
   type ChatMessage,
 } from "../services/message.service.js";
 import type {
@@ -292,19 +293,37 @@ const handleChatSend = async (
       return;
     }
 
-    conversationId = await resolveConversation(
+    const resolvedConversationId = await resolveConversation(
       io,
       userId,
       input.conversationId,
-      input.content,
+      input.content ?? "",
     );
-    activeStream = reserveChatStream(io, userId, conversationId);
+    conversationId = resolvedConversationId;
+    const retryMessage = input.retryMessageId
+      ? await getUserMessageForRetry(
+          userId,
+          resolvedConversationId,
+          input.retryMessageId,
+        )
+      : undefined;
+    activeStream = reserveChatStream(io, userId, resolvedConversationId);
 
     if (!activeStream) {
       return;
     }
 
-    await saveAndAnnounceUserMessage(io, activeStream, input.content);
+    if (!retryMessage) {
+      if (!input.content) {
+        throw new AppError(
+          400,
+          "INVALID_PAYLOAD",
+          "A message is required.",
+        );
+      }
+
+      await saveAndAnnounceUserMessage(io, activeStream, input.content);
+    }
 
     const [history, chatbotName] = await Promise.all([
       buildHistory(activeStream.conversationId),

@@ -28,7 +28,9 @@ export function StatusBanner() {
         <CircleAlert
           aria-hidden="true"
           className={`mt-0.5 size-5 shrink-0 ${
-            status === "offline" ? "text-red-600" : "text-amber-600"
+            status === "offline"
+              ? "text-red-700 dark:text-red-300"
+              : "text-amber-700 dark:text-amber-300"
           }`}
         />
         <div>

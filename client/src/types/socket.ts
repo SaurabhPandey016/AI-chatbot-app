@@ -14,10 +14,11 @@ export const SOCKET_EVENTS = {
 
 /** Contracts for commands emitted by the authenticated client. */
 export interface ChatSocketClientEvents {
-  [SOCKET_EVENTS.CHAT_SEND]: (payload: {
-    conversationId?: string;
-    content: string;
-  }) => void;
+  [SOCKET_EVENTS.CHAT_SEND]: (
+    payload:
+      | { conversationId?: string; content: string }
+      | { conversationId: string; retryMessageId: string },
+  ) => void;
   [SOCKET_EVENTS.CHAT_STOP]: (payload: { conversationId: string }) => void;
 }
 

@@ -115,7 +115,7 @@ export function MessageList({
             </div>
           ) : messages.length === 0 ? (
             <div className="m-auto flex max-w-md flex-col items-center px-4 py-10 text-center">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-text shadow-sm">
                 <MessageSquareText aria-hidden="true" className="size-6" />
               </span>
               <h2 className="mt-4 text-lg font-semibold">

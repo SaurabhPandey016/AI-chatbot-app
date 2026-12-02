@@ -37,7 +37,7 @@ function AuthUnavailable({
         role="alert"
         className="w-full rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
       >
-        <AlertCircle aria-hidden="true" className="size-6 text-primary" />
+        <AlertCircle aria-hidden="true" className="size-6 text-primary-text" />
         <h1 className="mt-4 text-xl font-semibold">We couldn&apos;t reach CrimsonChat</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           {message ?? "The server may be waking up. Try again in a moment."}
@@ -78,7 +78,7 @@ export function GuestRoute({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (status === "authenticated") {
-      router.replace("/");
+      router.replace("/chat");
     }
   }, [router, status]);
 

@@ -17,19 +17,11 @@ export const AUTH_RATE_LIMIT_MAX = 10;
 export const API_RATE_LIMIT_WINDOW_MS = MILLISECONDS_PER_MINUTE;
 export const API_RATE_LIMIT_MAX = 120;
 export const CHAT_RATE_LIMIT_WINDOW_MS = MILLISECONDS_PER_MINUTE;
-export const MAX_AI_PROMPT_CHARACTERS = 100_000;
-export const MAX_AI_SYSTEM_INSTRUCTION_CHARACTERS = 8_000;
 export const API_PREFIX = "/api";
 
 export const SOCKET_EVENTS = {
   CONNECTION: "connection",
   DISCONNECT: "disconnect",
-  CONVERSATION_JOIN: "conversation:join",
-  CONVERSATION_LEAVE: "conversation:leave",
-  MESSAGE_SEND: "message:send",
-  MESSAGE_CHUNK: "message:chunk",
-  MESSAGE_COMPLETE: "message:complete",
-  MESSAGE_ERROR: "message:error",
   CHAT_SEND: "chat:send",
   CHAT_STOP: "chat:stop",
   CHAT_CONVERSATION_CREATED: "chat:conversation_created",

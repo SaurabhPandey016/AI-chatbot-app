@@ -63,6 +63,29 @@ export const createChatMessage = async (
   });
 };
 
+// Reuse a persisted user turn so retries do not duplicate conversation history.
+export const getUserMessageForRetry = async (
+  userId: string,
+  conversationId: string,
+  messageId: string,
+): Promise<{ id: string; content: string }> => {
+  const message = await prisma.message.findFirst({
+    where: {
+      id: messageId,
+      conversationId,
+      role: "USER",
+      conversation: { is: { id: conversationId, userId } },
+    },
+    select: { id: true, content: true },
+  });
+
+  if (!message) {
+    throw new AppError(404, "MESSAGE_NOT_FOUND", "Message not found.");
+  }
+
+  return message;
+};
+
 export const listConversationMessages = async (
   userId: string,
   conversationId: string,

@@ -3,58 +3,40 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  LogOut,
-  Menu,
-  MessageCircle,
-  Settings,
-  UserRound,
-} from "lucide-react";
+import { LoaderCircle, LogOut, Settings, UserRound } from "lucide-react";
 import { toast } from "sonner";
+import { Brand } from "@/components/layout/Brand";
+import { MobileNavigation } from "@/components/layout/MobileNavigation";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { StatusBadge } from "@/components/status/StatusBadge";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { StatusBadge } from "@/components/status/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
 import { APP_NAME } from "@/lib/public-config";
-
-function Brand() {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className="bg-primary-gradient flex size-8 items-center justify-center rounded-xl text-white shadow-sm">
-        <MessageCircle aria-hidden="true" className="size-4" />
-      </span>
-      <span className="text-sm font-bold tracking-tight sm:text-base">
-        {APP_NAME}
-      </span>
-    </span>
-  );
-}
 
 export function Navbar() {
   const router = useRouter();
   const { status, user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const isAuthenticated = status === "authenticated" && user !== null;
   const canShowGuestLinks =
     status === "unauthenticated" || status === "unavailable";
 
   const handleLogout = async (): Promise<void> => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
     try {
       await logout();
       setMobileMenuOpen(false);
@@ -65,6 +47,8 @@ export function Navbar() {
           ? error.message
           : "You could not be signed out. Please try again.",
       );
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -95,47 +79,35 @@ export function Navbar() {
             Home
           </Link>
           {isAuthenticated && (
-            <button
-              type="button"
-              onClick={openSettings}
-              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              Settings
-            </button>
+            <>
+              <Link
+                href="/chat"
+                className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                Chat
+              </Link>
+              <button
+                type="button"
+                onClick={openSettings}
+                className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                Settings
+              </button>
+            </>
           )}
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <StatusBadge />
           <ThemeToggle />
-
           {isAuthenticated && user ? (
-            <div className="hidden md:block">
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  aria-label={`Account menu for ${user.name}`}
-                >
-                  <UserRound aria-hidden="true" className="size-4" />
-                  <span className="max-w-28 truncate">{user.name}</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={openSettings}>
-                    <Settings aria-hidden="true" />
-                    Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => void handleLogout()}
-                  >
-                    <LogOut aria-hidden="true" />
-                    Log out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+            <AccountMenu
+              name={user.name}
+              email={user.email}
+              isLoggingOut={isLoggingOut}
+              onSettings={openSettings}
+              onLogout={() => void handleLogout()}
+            />
           ) : (
             canShowGuestLinks && (
               <div className="hidden items-center gap-2 md:flex">
@@ -154,85 +126,66 @@ export function Navbar() {
               </div>
             )
           )}
-
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger
-              className="inline-flex size-8 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:hidden"
-              aria-label="Open navigation menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              <Menu aria-hidden="true" className="size-5" />
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[min(20rem,85vw)] gap-0 border-border bg-surface p-0 text-text"
-            >
-              <SheetHeader className="border-b border-border p-5">
-                <SheetTitle>
-                  <Link href="/" onClick={() => setMobileMenuOpen(false)}>
-                    <Brand />
-                  </Link>
-                </SheetTitle>
-                <SheetDescription>
-                  Your thoughtful space for AI conversations.
-                </SheetDescription>
-              </SheetHeader>
-              <nav
-                aria-label="Mobile navigation"
-                className="flex flex-col gap-1 p-4"
-              >
-                <Link
-                  href="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  Home
-                </Link>
-                {isAuthenticated ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={openSettings}
-                      className="flex items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-medium hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      <Settings aria-hidden="true" className="size-4" />
-                      Settings
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleLogout()}
-                      className="flex items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-medium text-destructive hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      <LogOut aria-hidden="true" className="size-4" />
-                      Log out
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      Sign in
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-lg px-3 py-3 text-sm font-medium text-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      Create account
-                    </Link>
-                  </>
-                )}
-              </nav>
-              <div className="mt-auto border-t border-border p-4">
-                <StatusBadge />
-              </div>
-            </SheetContent>
-          </Sheet>
+          <MobileNavigation
+            isOpen={mobileMenuOpen}
+            isAuthenticated={isAuthenticated}
+            isLoggingOut={isLoggingOut}
+            onOpenChange={setMobileMenuOpen}
+            onSettings={openSettings}
+            onLogout={() => void handleLogout()}
+          />
         </div>
       </div>
     </header>
+  );
+}
+
+function AccountMenu({
+  name,
+  email,
+  isLoggingOut,
+  onSettings,
+  onLogout,
+}: {
+  name: string;
+  email: string;
+  isLoggingOut: boolean;
+  onSettings: () => void;
+  onLogout: () => void;
+}) {
+  return (
+    <div className="hidden md:block">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-label={`Account menu for ${name}`}
+        >
+          <UserRound aria-hidden="true" className="size-4" />
+          <span className="max-w-28 truncate">{name}</span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{email}</DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={onSettings}>
+            <Settings aria-hidden="true" />
+            Settings
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={isLoggingOut}
+            onClick={onLogout}
+          >
+            {isLoggingOut ? (
+              <LoaderCircle aria-hidden="true" className="animate-spin" />
+            ) : (
+              <LogOut aria-hidden="true" />
+            )}
+            {isLoggingOut ? "Signing out..." : "Log out"}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

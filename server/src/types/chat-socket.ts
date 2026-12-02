@@ -55,7 +55,7 @@ export interface ChatServerEvents {
   }) => void;
 }
 
-export interface ChatInterServerEvents {}
+export type ChatInterServerEvents = Record<never, never>;
 
 export type ChatSocketServer = Server<
   ChatClientEvents,

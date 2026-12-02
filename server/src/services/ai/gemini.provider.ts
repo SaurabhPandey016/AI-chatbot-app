@@ -108,7 +108,19 @@ const mapProviderError = (error: unknown): AppError => {
     return new AppError(
       503,
       "AI_CONFIG_ERROR",
-      "The AI service is not configured correctly. Please contact support.",
+      "The AI service is misconfigured. Check GEMINI_API_KEY and GEMINI_MODEL in the server environment.",
+    );
+  }
+
+  if (
+    details.statusCode === 404 ||
+    text.includes("not_found") ||
+    text.includes("model not found")
+  ) {
+    return new AppError(
+      503,
+      "AI_CONFIG_ERROR",
+      "The configured AI model is unavailable. Check GEMINI_MODEL in the server environment.",
     );
   }
 
@@ -179,9 +191,12 @@ export class GeminiProvider implements AIProvider {
       }
 
       const mappedError = mapProviderError(error);
+      const details = getProviderErrorDetails(error);
       logger.error("Gemini request failed", {
         code: mappedError.code,
-        statusCode: getProviderErrorDetails(error).statusCode,
+        statusCode: details.statusCode,
+        providerCode: details.code || undefined,
+        errorName: error instanceof Error ? error.name : undefined,
       });
       throw mappedError;
     }
