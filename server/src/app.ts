@@ -9,6 +9,7 @@ import { notFound } from "./middleware/not-found.js";
 import { originCheck } from "./middleware/origin-check.js";
 import { apiLimiter } from "./middleware/rate-limiters.js";
 import { apiRouter } from "./routes/index.js";
+import { rootRouter } from "./routes/root.routes.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(cors(getCorsOptions()));
 app.use(express.json({ limit: REQUEST_BODY_LIMIT }));
 app.use(cookieParser());
 app.use(originCheck);
+app.use(rootRouter);
 app.use(API_PREFIX, apiLimiter);
 app.use(API_PREFIX, apiRouter);
 app.use(notFound);

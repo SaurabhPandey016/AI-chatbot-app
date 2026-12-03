@@ -244,7 +244,9 @@ npm --prefix server run build
 
 ## HTTP API reference
 
-All HTTP endpoints are prefixed with `/api`. Successful responses use
+Business HTTP endpoints are prefixed with `/api`. The service root `/` returns
+API service information, and `/favicon.ico` is an empty response for browser
+probes. Successful JSON responses use
 `{ "success": true, "data": ... }`; errors use
 `{ "success": false, "message": "...", "code": "..." }`. Protected endpoints
 require the HTTP-only auth cookie. Conversation and message pagination limits
@@ -252,6 +254,8 @@ default to 20 and 50 respectively, with a maximum of 100.
 
 | Method | Endpoint | Auth | Request |
 | --- | --- | --- | --- |
+| `GET` | `/` | No | Returns basic service information and the health-check path. |
+| `GET` | `/favicon.ico` | No | Returns `204 No Content`; the API does not serve the web client's favicon. |
 | `GET` | `/api/health` | No | Returns server status, database status, and timestamp. Always responds `200` when the server is available. |
 | `POST` | `/api/auth/register` | No | JSON `{ "name", "email", "password" }`; name 2-50 characters, password at least 8 characters with a letter and a number. |
 | `POST` | `/api/auth/login` | No | JSON `{ "email", "password" }`. |
