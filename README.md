@@ -296,9 +296,11 @@ This repository has separate client and server apps; deploy them independently.
 1. **Supabase:** provision PostgreSQL, configure the pooled `DATABASE_URL` and
    direct `DIRECT_URL`, then run `npm run prisma:deploy` from `server/`.
 2. **Render:** create a Node web service with root directory `server/`, build
-   command `npm ci && npm run build`, and start command `npm start`. Configure
-   all server environment variables in Render. Set `NODE_ENV=production` and
-   `CLIENT_URL` to the exact deployed Vercel origin.
+   command `npm run render:build`, and start command `npm start`. The build
+   script explicitly installs development dependencies for TypeScript and
+   Prisma generation, then prunes them before runtime. Configure all server
+   environment variables in Render. Set `NODE_ENV=production` and `CLIENT_URL`
+   to the exact deployed Vercel origin.
 3. **Vercel:** import the repository with root directory `client/`. Set
    `NEXT_PUBLIC_API_URL` to the Render URL plus `/api`, and
    `NEXT_PUBLIC_SOCKET_URL` to the Render origin. Add the remaining optional
