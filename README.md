@@ -130,16 +130,18 @@ variables.
 | `COOKIE_NAME` | Name of the HTTP-only auth cookie. | `crimsonchat_session` |
 | `GEMINI_API_KEY` | Server-side Google AI Studio API key. | `your-ai-studio-key` |
 | `GEMINI_MODEL` | Model ID selected by the active streaming provider. | `gemini-4-hydrogen` (sample; verify access) |
-| `GEMINI_MODEL_FAST` | Reserved model ID for a future fast profile; not selected by the current chat route. | `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL_FAST` | Fallback model attempted once if the primary model returns a transient server error before streaming starts. | `gemini-3.5-flash-lite` |
 | `GEMINI_MODEL_ADVANCED` | Reserved model ID for a future advanced profile; not selected by the current chat route. | `gemini-4-neon` |
 | `GEMINI_MODEL_REASONING` | Reserved model ID for a future reasoning profile; not selected by the current chat route. | `gemini-4-carbon` |
 | `AI_HISTORY_LIMIT` | Maximum prior messages included with a chat request. | `20` |
 | `CHAT_RATE_LIMIT_PER_MIN` | Per-user chat send limit in a rolling minute. | `20` |
 
 The model IDs in the example environment file are configuration examples, not a
-guarantee of availability. Set `GEMINI_MODEL` to a model your Google AI Studio
-project can use. The current chat provider reads `GEMINI_MODEL`; the three
-reserved profile variables are not currently selected by the chat route.
+guarantee of availability. Set `GEMINI_MODEL` and `GEMINI_MODEL_FAST` to models
+your Google AI Studio project can use. The fast model is attempted once only
+when the primary model returns a transient server error before streaming starts.
+The advanced and reasoning profile variables are reserved and are not currently
+selected by the chat route.
 
 ### Getting credentials
 

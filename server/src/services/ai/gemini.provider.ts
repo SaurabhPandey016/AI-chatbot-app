@@ -52,6 +52,11 @@ const getProviderErrorDetails = (error: unknown): ProviderErrorDetails => {
   };
 };
 
+const isTransientProviderFailure = (error: unknown): boolean => {
+  const { statusCode } = getProviderErrorDetails(error);
+  return [500, 502, 503, 504].includes(statusCode ?? 0);
+};
+
 const isSafetyBlocked = (response: GenerateContentResponse): boolean => {
   const blockReason = response.promptFeedback?.blockReason;
   const candidateReasons =
@@ -84,6 +89,7 @@ const mapProviderError = (error: unknown): AppError => {
   }
 
   if (
+    [500, 502, 503, 504].includes(details.statusCode ?? 0) ||
     details.statusCode === 429 ||
     text.includes("quota") ||
     text.includes("rate limit") ||
@@ -140,6 +146,45 @@ const mapHistoryToGeminiContents = (history: ChatTurn[]): Content[] =>
 export class GeminiProvider implements AIProvider {
   private readonly client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
 
+  private async *streamModel({
+    model,
+    systemPrompt,
+    history,
+    signal,
+  }: {
+    model: string;
+    systemPrompt: string;
+    history: ChatTurn[];
+    signal: AbortSignal;
+  }): AsyncGenerator<string> {
+    const stream = await this.client.models.generateContentStream({
+      model,
+      contents: mapHistoryToGeminiContents(history),
+      config: {
+        systemInstruction: systemPrompt,
+        abortSignal: signal,
+      },
+    });
+
+    for await (const chunk of stream) {
+      if (signal.aborted) {
+        return;
+      }
+
+      if (isSafetyBlocked(chunk)) {
+        throw new AppError(
+          400,
+          "AI_BLOCKED",
+          "I couldn't help with that request. Please try a different prompt.",
+        );
+      }
+
+      if (chunk.text) {
+        yield chunk.text;
+      }
+    }
+  }
+
   async *streamReply({
     systemPrompt,
     history,
@@ -153,52 +198,63 @@ export class GeminiProvider implements AIProvider {
       return;
     }
 
-    try {
-      const stream = await this.client.models.generateContentStream({
-        model: env.GEMINI_MODEL,
-        contents: mapHistoryToGeminiContents(history),
-        config: {
-          systemInstruction: systemPrompt,
-          abortSignal: signal,
-        },
-      });
+    const models = [...new Set([env.GEMINI_MODEL, env.GEMINI_MODEL_FAST])];
 
-      for await (const chunk of stream) {
+    for (const [modelIndex, model] of models.entries()) {
+      let yieldedToken = false;
+
+      try {
+        for await (const token of this.streamModel({
+          model,
+          systemPrompt,
+          history,
+          signal,
+        })) {
+          yieldedToken = true;
+          yield token;
+        }
+
         if (signal.aborted) {
           return;
         }
 
-        if (isSafetyBlocked(chunk)) {
-          throw new AppError(
-            400,
-            "AI_BLOCKED",
-            "I couldn't help with that request. Please try a different prompt.",
-          );
-        }
-
-        const text = chunk.text;
-        if (text) {
-          yield text;
-        }
-      }
-    } catch (error) {
-      if (signal.aborted) {
         return;
-      }
+      } catch (error) {
+        if (signal.aborted) {
+          return;
+        }
 
-      if (error instanceof AppError && error.code === "AI_BLOCKED") {
-        throw error;
-      }
+        if (
+          error instanceof AppError &&
+          error.code === "AI_BLOCKED"
+        ) {
+          throw error;
+        }
 
-      const mappedError = mapProviderError(error);
-      const details = getProviderErrorDetails(error);
-      logger.error("Gemini request failed", {
-        code: mappedError.code,
-        statusCode: details.statusCode,
-        providerCode: details.code || undefined,
-        errorName: error instanceof Error ? error.name : undefined,
-      });
-      throw mappedError;
+        const details = getProviderErrorDetails(error);
+        if (
+          modelIndex === 0 &&
+          !yieldedToken &&
+          models.length > 1 &&
+          isTransientProviderFailure(error)
+        ) {
+          logger.warn("Primary Gemini model unavailable; trying fallback", {
+            model,
+            fallbackModel: models[1],
+            statusCode: details.statusCode,
+          });
+          continue;
+        }
+
+        const mappedError = mapProviderError(error);
+        logger.error("Gemini request failed", {
+          code: mappedError.code,
+          statusCode: details.statusCode,
+          providerCode: details.code || undefined,
+          errorName: error instanceof Error ? error.name : undefined,
+        });
+        throw mappedError;
+      }
     }
   }
 }
